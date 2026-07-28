@@ -15,11 +15,11 @@ type Props = {
 
 const ChatSideBar = ({ chats, chatId, isPro }: Props) => {
     return (
-        <aside className="flex h-full w-full flex-col border-r border-gray-200 bg-white">
-            <div className="border-b border-gray-200 p-5">
+        <aside className="flex h-full w-full flex-col border-r border-gray-800 bg-gray-900 text-gray-200">
+            <div className="border-b border-gray-800 p-5">
                 <Link
                     href="/"
-                    className="mt-4 mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-600 transition-colors hover:text-black"
+                    className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-400 transition-colors hover:text-white"
                 >
                     <ArrowLeft className="h-4 w-4" />
                     Home
@@ -34,7 +34,7 @@ const ChatSideBar = ({ chats, chatId, isPro }: Props) => {
 
             <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
                 <div className="flex-1 min-h-0 overflow-y-auto px-4 py-5">
-                    <p className="mb-3 px-2 text-xs font-semibold uppercase tracking-wider text-gray-400">
+                    <p className="mb-3 px-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
                         Recent Chats
                     </p>
 
@@ -45,8 +45,8 @@ const ChatSideBar = ({ chats, chatId, isPro }: Props) => {
                                     className={cn(
                                         "flex items-center gap-3 rounded-xl border px-4 py-3 transition-all duration-200 ease-out",
                                         chat.id === chatId
-                                            ? "border-gray-800 bg-gray-800 text-white shadow-sm"
-                                            : "border-transparent text-gray-700 hover:border-gray-200 hover:bg-white hover:shadow-md hover:scale-[1.01]",
+                                            ? "border-blue-600 bg-blue-600 text-white shadow-sm"
+                                            : "border-transparent text-gray-400 hover:border-gray-700 hover:bg-gray-800 hover:text-white hover:shadow-md hover:scale-[1.01]",
                                     )}
                                 >
                                     <FileText
@@ -54,7 +54,7 @@ const ChatSideBar = ({ chats, chatId, isPro }: Props) => {
                                             "h-4 w-4 shrink-0",
                                             chat.id === chatId
                                                 ? "text-white"
-                                                : "text-gray-500",
+                                                : "text-gray-500 hover:text-gray-300",
                                         )}
                                     />
 
@@ -67,7 +67,7 @@ const ChatSideBar = ({ chats, chatId, isPro }: Props) => {
                     </div>
                 </div>
 
-                <div className="border-t border-gray-200 p-5">
+                <div className="border-t border-gray-800 p-5">
                     <SubscriptionButton isPro={isPro} />
                 </div>
             </div>

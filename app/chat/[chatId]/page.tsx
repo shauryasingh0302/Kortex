@@ -1,6 +1,4 @@
 import ChatComponent from "@/components/ChatComponent"
-import ChatSideBar from "@/components/ChatSideBar"
-import PDFViewer from "@/components/PDFViewer"
 import { db } from "@/lib/db"
 import { chats } from "@/lib/db/schema"
 import { checkSubscription } from "@/lib/subscription"
@@ -14,6 +12,26 @@ type Props = {
     }>
 }
 
+export async function generateMetadata({ params }: Props) {
+    const { chatId } = await params;
+    const { userId } = await auth();
+
+    if (!userId) {
+        return { title: "ChatPDF" };
+    }
+
+    const _chats = await db.select().from(chats).where(eq(chats.userId, userId));
+    const currentChat = _chats.find(chat => chat.id === parseInt(chatId));
+
+    if (currentChat) {
+        return {
+            title: currentChat.pdfName,
+        };
+    }
+
+    return { title: "ChatPDF" };
+}
+
 const ChatPage = async ({ params }: Props) => {
 
     const { chatId } = await params
@@ -23,7 +41,13 @@ const ChatPage = async ({ params }: Props) => {
         return redirect('/sign-in')
     }
 
-    const _chats = await db.select().from(chats).where(eq(chats.userId, userId))
+    let _chats
+    try {
+        _chats = await db.select().from(chats).where(eq(chats.userId, userId))
+    } catch (e: any) {
+        console.error('DrizzleQueryError cause:', e.cause)
+        throw e
+    }
 
     if(!_chats){
         return redirect('/')
@@ -38,19 +62,12 @@ const ChatPage = async ({ params }: Props) => {
     
     return (
         <div className="flex h-[100dvh] min-h-0 overflow-hidden bg-white">
-            <div className="flex flex-1 min-h-0 overflow-hidden">
-                <div className="w-80 flex-shrink-0">
-                    <ChatSideBar chats={_chats} chatId={parseInt(chatId)} isPro={isPro} />
-                </div>
-
-                <div className="flex-shrink-0 w-[520px] p-4">
-                    <PDFViewer pdf_url={currentChat?.pdfUrl || ''} />
-                </div>
-
-                <div className="flex-1 min-w-[620px] border-l border-slate-200">
-                    <ChatComponent chatId={parseInt(chatId)} />
-                </div>
-            </div>
+            <ChatComponent 
+                chatId={parseInt(chatId)} 
+                chats={_chats} 
+                isPro={isPro} 
+                currentPdfUrl={currentChat?.pdfUrl || ''} 
+            />
         </div>
     )
 }

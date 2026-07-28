@@ -25,8 +25,23 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "ChatPDF",
-    description: "Chat with your PDF",
+    title: {
+        default: "ChatPDF | Chat with any PDF document",
+        template: "%s | ChatPDF",
+    },
+    description: "Instantly chat with your PDF files using AI. Extract information, summarize content, and get answers in seconds.",
+    keywords: ["PDF", "AI", "Chat", "Document Analysis", "GPT", "Summarize PDF"],
+    openGraph: {
+        type: "website",
+        title: "ChatPDF | Chat with any PDF document",
+        description: "Instantly chat with your PDF files using AI. Extract information, summarize content, and get answers in seconds.",
+        siteName: "ChatPDF",
+    },
+    twitter: {
+        card: "summary_large_image",
+        title: "ChatPDF | Chat with any PDF document",
+        description: "Instantly chat with your PDF files using AI. Extract information, summarize content, and get answers in seconds.",
+    }
 };
 
 export default function RootLayout({
