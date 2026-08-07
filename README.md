@@ -1,6 +1,6 @@
-# ChatPDF
+# Kortex
 
-ChatPDF is a full-stack AI-powered document chat application that allows users to upload PDF documents and interact with them through natural language conversations. Using Retrieval-Augmented Generation (RAG), the application retrieves the most relevant document context and generates accurate responses with modern large language models.
+Kortex is a full-stack AI-powered document chat application that allows users to upload PDF documents and interact with them through natural language conversations. Using Retrieval-Augmented Generation (RAG), the application retrieves the most relevant document context and generates accurate responses with modern large language models.
 
 The project is built with Next.js, LangChain, Pinecone, Supabase, Clerk Authentication, Drizzle ORM, Stripe, and Google's Gemini models to provide a scalable and production-ready AI experience.
 
@@ -148,7 +148,7 @@ The project is built with Next.js, LangChain, Pinecone, Supabase, Clerk Authenti
 # Project Structure
 
 ```
-chatpdf/
+kortex/
 │
 ├── app/
 │   ├── api/
@@ -189,13 +189,13 @@ chatpdf/
 Clone the repository
 
 ```bash
-git clone https://github.com/your-username/chatpdf.git
+git clone https://github.com/your-username/kortex.git
 ```
 
 Move into the project
 
 ```bash
-cd chatpdf
+cd kortex
 ```
 
 Install dependencies

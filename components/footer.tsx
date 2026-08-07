@@ -9,7 +9,7 @@ export default function Footer() {
                     <Link href="/">
                         <Image
                             src="/assets/logo.svg"
-                            alt="ChatPDF Logo"
+                            alt="Kortex Logo"
                             width={68}
                             height={26}
                             className="h-7 w-auto"
@@ -17,7 +17,7 @@ export default function Footer() {
                     </Link>
 
                     <p className="mt-6 text-sm/7">
-                        ChatPDF lets you upload PDFs and chat with them using AI.
+                        Kortex lets you upload PDFs and chat with them using AI.
                         Summarize documents, ask questions, extract insights, and
                         understand complex information in seconds.
                     </p>
@@ -27,7 +27,7 @@ export default function Footer() {
 
             <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-200 py-6 md:flex-row">
                 <p>
-                    © {new Date().getFullYear()} ChatPDF. All rights reserved.
+                    © {new Date().getFullYear()} Kortex. All rights reserved.
                 </p>
 
                 <div className="flex items-center gap-5">

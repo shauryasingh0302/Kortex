@@ -26,20 +26,20 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
     title: {
-        default: "ChatPDF | Chat with any PDF document",
-        template: "%s | ChatPDF",
+        default: "Kortex | Connect your knowledge. Ask anything",
+        template: "%s | Kortex",
     },
     description: "Instantly chat with your PDF files using AI. Extract information, summarize content, and get answers in seconds.",
     keywords: ["PDF", "AI", "Chat", "Document Analysis", "GPT", "Summarize PDF"],
     openGraph: {
         type: "website",
-        title: "ChatPDF | Chat with any PDF document",
+        title: "Kortex | Connect your knowledge. Ask anything",
         description: "Instantly chat with your PDF files using AI. Extract information, summarize content, and get answers in seconds.",
-        siteName: "ChatPDF",
+        siteName: "Kortex",
     },
     twitter: {
         card: "summary_large_image",
-        title: "ChatPDF | Chat with any PDF document",
+        title: "Kortex | Connect your knowledge. Ask anything",
         description: "Instantly chat with your PDF files using AI. Extract information, summarize content, and get answers in seconds.",
     }
 };

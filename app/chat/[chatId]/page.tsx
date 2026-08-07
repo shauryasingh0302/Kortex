@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props) {
     const { userId } = await auth();
 
     if (!userId) {
-        return { title: "ChatPDF" };
+        return { title: "Kortex" };
     }
 
     const _chats = await db.select().from(chats).where(eq(chats.userId, userId));
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props) {
         };
     }
 
-    return { title: "ChatPDF" };
+    return { title: "Kortex" };
 }
 
 const ChatPage = async ({ params }: Props) => {
