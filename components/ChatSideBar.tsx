@@ -3,9 +3,12 @@
 import { DrizzleChat } from "@/lib/db/schema";
 import Link from "next/link";
 import { Button } from "./ui/button";
-import { ArrowLeft, FileText, PlusCircle } from "lucide-react";
+import { ArrowLeft, FileText, PlusCircle, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import SubscriptionButton from "./SubscriptionButton";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import toast from "react-hot-toast";
 
 type Props = {
     chats: DrizzleChat[];
@@ -14,6 +17,28 @@ type Props = {
 };
 
 const ChatSideBar = ({ chats, chatId, isPro }: Props) => {
+    const router = useRouter();
+    const [deletingId, setDeletingId] = useState<number | null>(null);
+
+    const deleteChat = async (id: number) => {
+        if (!window.confirm("Delete this chat and its PDF? This cannot be undone.")) return;
+        setDeletingId(id);
+        try {
+            const response = await fetch(`/api/chats/${id}`, { method: "DELETE" });
+            if (!response.ok) {
+                const result = await response.json().catch(() => null);
+                throw new Error(result?.error || "Could not delete the chat");
+            }
+            toast.success("Chat deleted");
+            if (id === chatId) router.push("/");
+            else router.refresh();
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Could not delete the chat");
+        } finally {
+            setDeletingId(null);
+        }
+    };
+
     return (
         <aside className="flex h-full w-full flex-col border-r border-gray-800 bg-gray-900 text-gray-200">
             <div className="border-b border-gray-800 p-5">
@@ -40,7 +65,8 @@ const ChatSideBar = ({ chats, chatId, isPro }: Props) => {
 
                     <div className="space-y-2">
                         {chats.map((chat) => (
-                            <Link key={chat.id} href={`/chat/${chat.id}`}>
+                            <div key={chat.id} className="flex items-center gap-1">
+                            <Link href={`/chat/${chat.id}`} className="min-w-0 flex-1">
                                 <div
                                     className={cn(
                                         "flex items-center gap-3 rounded-xl border px-4 py-3 transition-all duration-200 ease-out",
@@ -63,6 +89,17 @@ const ChatSideBar = ({ chats, chatId, isPro }: Props) => {
                                     </p>
                                 </div>
                             </Link>
+                            <button
+                                type="button"
+                                aria-label={`Delete ${chat.pdfName}`}
+                                title={`Delete ${chat.pdfName}`}
+                                disabled={deletingId !== null}
+                                onClick={() => deleteChat(chat.id)}
+                                className="rounded-lg p-2 text-gray-500 hover:bg-red-900/30 hover:text-red-300 disabled:opacity-50"
+                            >
+                                <Trash2 className="h-4 w-4" />
+                            </button>
+                            </div>
                         ))}
                     </div>
                 </div>

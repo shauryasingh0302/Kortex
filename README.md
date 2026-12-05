@@ -231,6 +231,8 @@ NEXT_PUBLIC_SUPABASE_URL=
 
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 
+SUPABASE_SERVICE_ROLE_KEY=
+
 DATABASE_URL=
 
 PINECONE_API_KEY=
@@ -247,6 +249,8 @@ STRIPE_WEBHOOK_SECRET=
 
 NEXT_PUBLIC_APP_URL=
 ```
+
+Create a Supabase Storage bucket named `ChatPDF`. Set `SUPABASE_SERVICE_ROLE_KEY` so the server can reliably delete a PDF when its chat is deleted. Keep this key out of `NEXT_PUBLIC_` variables.
 
 ---
 

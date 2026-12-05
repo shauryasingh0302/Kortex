@@ -1,8 +1,7 @@
 import { Pinecone, RecordMetadata } from '@pinecone-database/pinecone';
-import { downloadFromSupabase } from './supabase-server';
+import { downloadPdf } from './supabase-server';
 import { Document } from '@langchain/core/documents';
 import {Document as doc, RecursiveCharacterTextSplitter} from '@pinecone-database/doc-splitter'
-import fs from 'fs';
 import { getEmbeddings } from './embeddings';
 import md5 from 'md5'
 import { Vector } from '@pinecone-database/pinecone/dist/pinecone-generated-ts-fetch/db_data';
@@ -30,10 +29,7 @@ export const loadS3IntoPinecone = async (file_key: string) => {
 
     console.log('downloading pdf into file system');
 
-    const file_name = await downloadFromSupabase(file_key);
-    if (!file_name) throw new Error('could not download from supabase');
-
-    const fileBuffer = fs.readFileSync(file_name);
+    const fileBuffer = await downloadPdf(file_key);
     const uint8Array = new Uint8Array(fileBuffer);
 
     // unpdf works natively in Node.js — no canvas/DOM polyfills needed
@@ -44,7 +40,7 @@ export const loadS3IntoPinecone = async (file_key: string) => {
         new Document({
             pageContent: pageContent.trim(),
             metadata: {
-                source: file_name,
+                source: file_key,
                 page: i + 1,
                 loc: { pageNumber: i + 1 }
             }
@@ -101,7 +97,8 @@ const truncateStringByBytes = (str:string, bytes:number)=>{
 }
 
 async function prepareDocument(page: PDFPage){
-    let {pageContent, metadata} = page
+    let {pageContent} = page
+    const {metadata} = page
     pageContent = pageContent.replace(/\n/g, '')
     //split the doc
     const splitter = new RecursiveCharacterTextSplitter()

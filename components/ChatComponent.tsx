@@ -18,6 +18,8 @@ type Message = {
     content: string;
 };
 
+type StoredMessage = { id: number; role: "user" | "system"; content: string };
+
 type Props = {
     chatId: number;
     chats: DrizzleChat[];
@@ -36,7 +38,7 @@ const ChatComponent = ({ chatId, chats, isPro, currentPdfUrl }: Props) => {
         const loadMessages = async () => {
             const { data } = await axios.post("/api/get-messages", { chatId });
 
-            const loaded = data.map((m: any) => ({
+            const loaded = data.map((m: StoredMessage) => ({
                 id: m.id.toString(),
                 role: m.role === "system" ? "assistant" : m.role,
                 content: m.content,
@@ -64,54 +66,69 @@ const ChatComponent = ({ chatId, chats, isPro, currentPdfUrl }: Props) => {
         setInput("");
         setIsLoading(true);
 
-        const response = await fetch("/api/chat", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                messages: [...messages, userMessage],
-                chatId,
-            }),
-        });
+        try {
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    messages: [...messages, userMessage],
+                    chatId,
+                }),
+            });
 
-        const reader = response.body!.getReader();
+            if (!response.ok || !response.body) {
+                throw new Error("The assistant could not respond. Please try again.");
+            }
 
-        const decoder = new TextDecoder();
+            const reader = response.body.getReader();
 
-        let aiText = "";
+            const decoder = new TextDecoder();
 
-        const aiId = Date.now().toString() + "-ai";
+            let aiText = "";
 
-        setMessages((prev) => [
-            ...prev,
-            {
-                id: aiId,
-                role: "assistant",
-                content: "",
-            },
-        ]);
+            const aiId = Date.now().toString() + "-ai";
 
-        while (true) {
-            const { done, value } = await reader.read();
+            setMessages((prev) => [
+                ...prev,
+                {
+                    id: aiId,
+                    role: "assistant",
+                    content: "",
+                },
+            ]);
 
-            if (done) break;
+            while (true) {
+                const { done, value } = await reader.read();
 
-            aiText += decoder.decode(value, { stream: true });
+                if (done) break;
 
-            setMessages((prev) =>
-                prev.map((m) =>
-                    m.id === aiId
-                        ? {
-                              ...m,
-                              content: aiText,
-                          }
-                        : m
-                )
-            );
+                aiText += decoder.decode(value, { stream: true });
+
+                setMessages((prev) =>
+                    prev.map((m) =>
+                        m.id === aiId
+                            ? {
+                                  ...m,
+                                  content: aiText,
+                              }
+                            : m
+                    )
+                );
+            }
+        } catch (error) {
+            setMessages((prev) => [
+                ...prev.filter((m) => m.role !== "assistant" || m.content !== ""),
+                {
+                    id: `${Date.now()}-error`,
+                    role: "assistant",
+                    content: error instanceof Error ? error.message : "The assistant could not respond. Please try again.",
+                },
+            ]);
+        } finally {
+            setIsLoading(false);
         }
-
-        setIsLoading(false);
     };
 
     useEffect(() => {

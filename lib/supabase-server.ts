@@ -1,43 +1,9 @@
-import { supabase } from "./supabase";
-import fs from "fs";
-import path from "path";
+import { getSupabaseStorage } from "./supabase-storage";
 
-export async function downloadFromSupabase(file_key: string): Promise<string> {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const { data: obj, error } = await supabase.storage
-        .from("ChatPDF")
-        .download(file_key);
-
-      if (error) {
-        console.error(error);
-        reject(error);
-        return;
-      }
-
-      const tmpDir = "/tmp";
-
-      // Ensure /tmp directory exists , this is the solution for this error
-      if (!fs.existsSync(tmpDir)) {
-        fs.mkdirSync(tmpDir);
-      }
-
-      const file_name = path.join(
-        tmpDir,
-        `${Date.now().toString()}.pdf`
-      );
-
-      const buffer = Buffer.from(await obj.arrayBuffer());
-
-      fs.writeFileSync(file_name, buffer);
-
-      return resolve(file_name);
-    } catch (error) {
-      console.error(error);
-      reject(error);
-      return null;
-    }
-  });
+export async function downloadPdf(fileKey: string): Promise<Buffer> {
+  const { data, error } = await getSupabaseStorage().storage
+    .from("ChatPDF")
+    .download(fileKey);
+  if (error || !data) throw error || new Error("PDF not found");
+  return Buffer.from(await data.arrayBuffer());
 }
-
-// downloadFromSupabase("uploads/1693568801787chongzhisheng_resume.pdf");

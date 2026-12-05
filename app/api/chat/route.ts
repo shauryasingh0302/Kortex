@@ -9,9 +9,14 @@ const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
 });
 
+type ChatMessage = { role: "user" | "assistant"; content: string };
+
 export async function POST(req: Request) {
   try {
-    const { messages, chatId } = await req.json();
+    const { messages, chatId } = (await req.json()) as {
+      messages: ChatMessage[];
+      chatId: number;
+    };
     const _chats = await db.select().from(chats).where(eq(chats.id, chatId));
     if (_chats.length != 1) {
       return NextResponse.json({ error: "chat not found" }, { status: 404 });
@@ -22,21 +27,8 @@ export async function POST(req: Request) {
 
     const context = await getContext(lastMessageText, fileKey);
     const prompt = {
-      role: "system",
-      content: `AI assistant is a brand new, powerful, human-like artificial intelligence.
-      The traits of AI include expert knowledge, helpfulness, cleverness, and articulateness.
-      AI is a well-behaved and well-mannered individual.
-      AI is always friendly, kind, and inspiring, and he is eager to provide vivid and thoughtful responses to the user.
-      AI has the sum of all knowledge in their brain, and is able to accurately answer nearly any question about any topic in conversation.
-      AI assistant is a big fan of Pinecone and Vercel.
-      START CONTEXT BLOCK
-      ${context}
-      END OF CONTEXT BLOCK
-      AI assistant will take into account any CONTEXT BLOCK that is provided in a conversation.
-      If the context does not provide the answer to question, the AI assistant will say, "I'm sorry, but I don't know the answer to that question".
-      AI assistant will not apologize for previous responses, but instead will indicated new information was gained.
-      AI assistant will not invent anything that is not drawn directly from the context.
-      `,
+      role: "system" as const,
+      content: `You are a helpful assistant answering questions about an uploaded PDF. Use the PDF excerpt below as your source. When asked what the PDF is, describe the document and its main points. Respond naturally to greetings. For factual questions, answer from the excerpt and say when the needed information is absent. Do not invent details.\n\nPDF excerpt:\n${context}`,
     };
 
     await db.insert(_messages).values({
@@ -46,12 +38,13 @@ export async function POST(req: Request) {
     });
 
     const response = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-120b",
       messages: [
         prompt,
         ...messages
-          .filter((message: any) => message.role === "user")
-          .map((message: any) => ({
+          .filter((message) => message.role === "user" || message.role === "assistant")
+          .slice(-8)
+          .map((message) => ({
             role: message.role,
             content: message.content ?? "",
           })),
